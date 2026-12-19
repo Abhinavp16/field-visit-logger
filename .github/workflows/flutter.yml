@@ -2,6 +2,10 @@ name: Flutter checks
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'integration_test/**'
+      - '.github/workflows/android.yml'
+      - 'README.md'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +25,6 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: cat pubspec.lock
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
