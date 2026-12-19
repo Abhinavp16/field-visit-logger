@@ -27,7 +27,12 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: git diff -- pubspec.lock
+      - name: Check resolved icon API
+        run: |
+          git diff -- pubspec.lock
+          cd "${PUB_CACHE:-$HOME/.pub-cache}"/hosted/pub.dev/hugeicons-4.*
+          grep -iE 'HugeIcon|matchTextDirection|MIT' README.md | head -35
+          grep -rhoE 'strokeRounded(Store|Shop|CheckmarkCircle|CheckCircle|CloudCheck|CloudOff|History|MoreVertical|Refresh|ArrowLeft|Clock01|Add01|AlertCircle)[A-Za-z0-9]*' lib | sort -u | head -90
       - run: dart run tool/fetch_fonts.dart
       - run: flutter analyze
       - run: flutter test
