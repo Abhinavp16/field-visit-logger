@@ -41,6 +41,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> prepareFormScreenshot() async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      final context = tester.element(find.byType(Scaffold));
+      double keyboardHeight() => MediaQuery.viewInsetsOf(context).bottom;
+      for (var i = 0; i < 50 && keyboardHeight() > 0; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(keyboardHeight(), 0);
+      final save = find.byType(FilledButton);
+      final scroll = Scrollable.of(tester.element(save)).position;
+      scroll.jumpTo(scroll.minScrollExtent);
+      await tester.pumpAndSettle();
+
+      final viewport = tester.getRect(find.byType(SingleChildScrollView));
+      expect(
+        tester.getTopLeft(find.byType(IconButton)).dy,
+        greaterThanOrEqualTo(viewport.top),
+      );
+      expect(
+        tester.getBottomRight(save).dy,
+        lessThanOrEqualTo(viewport.bottom),
+      );
+    }
+
     await app.main();
     await waitFor(find.text('No visits yet today'));
     await binding.convertFlutterSurfaceToImage();
@@ -50,6 +75,7 @@ void main() {
     await waitFor(find.text('Simulated offline'));
     await tap(find.text('Log your first visit'));
     await fill('Sunrise Stores', 'Order placed', 'Deliver tomorrow');
+    await prepareFormScreenshot();
     await capture('form');
     await tap(find.text('Save visit'));
     await waitFor(find.text('Waiting for network'));

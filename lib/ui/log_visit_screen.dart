@@ -66,7 +66,10 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
             ? AutovalidateMode.onUserInteraction
             : AutovalidateMode.disabled,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppTheme.padding),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.padding,
+            vertical: 12,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -88,13 +91,13 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               const Text('Log a visit', style: AppTheme.title),
               Text(
                 "Saved on this phone first. Syncs when you're online.",
                 style: AppTheme.body.copyWith(color: AppColors.secondary),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               _label('Shop name'),
               TextFormField(
                 controller: _shop,
@@ -107,7 +110,7 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
               ),
               _label('Outcome'),
               _outcomeField(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 8),
               _label('Note (optional)'),
               TextFormField(
                 controller: _note,
