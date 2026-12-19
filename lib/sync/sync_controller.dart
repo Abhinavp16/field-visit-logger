@@ -132,8 +132,9 @@ class SyncController extends Notifier<SyncState> {
       await ref.read(storageProvider).saveSimulation(enabled);
       if (ref.mounted) _setOffline(state.copyWith(isSimulatedOffline: enabled));
     } catch (_) {
-      if (ref.mounted)
+      if (ref.mounted) {
         _messages.add('Could not save offline preference. Try again.');
+      }
     } finally {
       if (ref.mounted) state = state.copyWith(isSavingSetting: false);
     }
@@ -144,8 +145,9 @@ class SyncController extends Notifier<SyncState> {
       await ref.read(syncProvider).sync(force: force);
     } catch (error) {
       debugPrint(error.toString());
-      if (ref.mounted)
+      if (ref.mounted) {
         _messages.add('Could not access saved visits. Try syncing again.');
+      }
     }
   }
 }
