@@ -23,30 +23,31 @@ class VisitSummary extends StatelessWidget {
     final pending = total - synced + olderCount;
     return Column(
       children: [
-        Row(
-          children: [
-            _tile(
-              'Visits',
-              total,
-              AppColors.visits,
-              HugeIcons.strokeRoundedStore,
-            ),
-            const SizedBox(width: 8),
-            _tile(
-              'Synced',
-              synced,
-              AppColors.synced,
-              HugeIcons.strokeRoundedCloudCheck,
-            ),
-            const SizedBox(width: 8),
-            _tile(
-              'To sync',
-              total - synced,
-              AppColors.toSync,
-              HugeIcons.strokeRoundedClock01,
-            ),
-          ],
-        ),
+        if (total > 0)
+          Row(
+            children: [
+              _tile(
+                'Visits',
+                total,
+                AppColors.visits,
+                HugeIcons.strokeRoundedStore,
+              ),
+              const SizedBox(width: 8),
+              _tile(
+                'Synced',
+                synced,
+                AppColors.synced,
+                HugeIcons.strokeRoundedCloudCheck,
+              ),
+              const SizedBox(width: 8),
+              _tile(
+                'To sync',
+                total - synced,
+                AppColors.toSync,
+                HugeIcons.strokeRoundedClock01,
+              ),
+            ],
+          ),
         if (status.isOffline)
           _banner(
             AppColors.waiting,
