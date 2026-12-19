@@ -5,8 +5,9 @@ import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
 class VisitCard extends StatelessWidget {
-  const VisitCard(this.visit, {super.key});
+  const VisitCard(this.visit, {super.key, required this.offline});
   final Visit visit;
+  final bool offline;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -68,6 +69,32 @@ class VisitCard extends StatelessWidget {
   }
 
   Widget _status(BuildContext context) {
+    if (offline && visit.syncStatus != SyncStatus.synced) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: AppColors.waiting.fill,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+              color: AppColors.waiting.ink,
+              size: 18,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'Waiting for network',
+                style: AppTheme.label.copyWith(color: AppColors.waiting.ink),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final retry = visit.nextRetryAt;
     final (icon, label, color) = switch (visit.syncStatus) {
       SyncStatus.pending => (Icons.schedule, 'Pending', AppColors.secondary),

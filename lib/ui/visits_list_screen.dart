@@ -158,7 +158,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
             );
           return Padding(
             padding: const EdgeInsets.only(top: AppTheme.gap),
-            child: VisitCard(visits[index - 1]),
+            child: VisitCard(visits[index - 1], offline: status.isOffline),
           );
         },
       ),

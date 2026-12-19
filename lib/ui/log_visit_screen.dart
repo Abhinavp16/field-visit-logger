@@ -19,6 +19,7 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
   final _note = TextEditingController();
   VisitOutcome? _outcome;
   bool _saving = false;
+  bool _showErrors = false;
 
   @override
   void dispose() {
@@ -28,7 +29,11 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_form.currentState!.validate()) return;
+    if (_saving) return;
+    if (!_form.currentState!.validate()) {
+      setState(() => _showErrors = true);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final visit = Visit(
@@ -56,6 +61,9 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
     body: SafeArea(
       child: Form(
         key: _form,
+        autovalidateMode: _showErrors
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppTheme.padding),
           child: Column(
