@@ -1,0 +1,35 @@
+name: Capture Android demo
+description: Set up Flutter and run the restart and demo tests on an Android emulator.
+runs:
+  using: composite
+  steps:
+    - name: Reserve space for Android on the disposable runner
+      shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+        df -h /
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+    - shell: bash
+      run: flutter pub get
+    - shell: bash
+      run: dart run tool/fetch_fonts.dart
+    - shell: bash
+      run: flutter analyze
+    - name: Allow runner to use hardware acceleration
+      shell: bash
+      run: sudo chown "$(whoami)" /dev/kvm
+    - uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 33
+        arch: x86_64
+        profile: pixel_4
+        disk-size: 2048M
+        emulator-boot-timeout: 240
+        disable-animations: true
+        script: bash integration_test/device.sh
