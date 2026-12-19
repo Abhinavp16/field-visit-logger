@@ -41,7 +41,9 @@ class VisitSummary extends StatelessWidget {
             AppColors.waiting,
             Icons.cloud_off_outlined,
             status.isSimulatedOffline ? 'Simulated offline' : "You're offline",
-            "$pending ${pending == 1 ? 'visit is' : 'visits are'} saved on this phone and will sync when you're back online.",
+            pending == 0
+                ? "New visits will be saved on this phone and sync when you're back online."
+                : "$pending ${pending == 1 ? 'visit is' : 'visits are'} saved on this phone and will sync when you're back online.",
           ),
         if (olderCount > 0)
           _banner(
