@@ -61,6 +61,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
               label: const Text('Log a visit'),
             ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -151,11 +152,11 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
           ref.read(syncControllerProvider.notifier).sync(force: true),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           AppTheme.padding,
           0,
           AppTheme.padding,
-          100,
+          100 + MediaQuery.paddingOf(context).bottom,
         ),
         itemCount: visits.length + 1,
         itemBuilder: (_, index) {
