@@ -8,7 +8,7 @@ adb shell am force-stop com.example.field_visit_logger
 ) &
 recorder=$!
 result=0
-flutter test integration_test/demo_test.dart -d emulator-5554 || result=$?
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/demo_test.dart -d emulator-5554 || result=$?
 adb shell pkill -INT screenrecord || true
 sleep 2
 kill "$recorder" 2>/dev/null || true

@@ -1,10 +1,11 @@
+import 'package:field_visit_logger/ui/visit_card.dart';
 import 'package:field_visit_logger/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('log offline, reopen the app and reconnect', (tester) async {
     Future<void> waitFor(Finder finder) async {
@@ -24,36 +25,65 @@ void main() {
 
     Future<void> toggleOffline() async {
       await tap(find.byTooltip('Offline settings'));
-      await tap(find.text('Simulate offline'));
+      await tap(find.byType(CheckedPopupMenuItem<bool>));
     }
 
-    app.main();
+    Future<void> capture(String name) async {
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot(name);
+    }
+
+    Future<void> fill(String shop, String outcome, String note) async {
+      await tester.enterText(find.byType(TextFormField).first, shop);
+      await tap(find.text(outcome));
+      await tester.enterText(find.byType(TextFormField).last, note);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+    }
+
+    await app.main();
     await waitFor(find.text('No visits yet today'));
-    await tester.pump(const Duration(seconds: 2));
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pump();
+    await capture('empty');
     await toggleOffline();
     await waitFor(find.text('Simulated offline'));
-    await tester.pump(const Duration(seconds: 1));
-    await tap(find.text('Log a visit'));
-    await tester.enterText(find.byType(TextFormField).first, 'Sunrise Stores');
-    await tester.pump(const Duration(seconds: 1));
-    await tap(find.text('Outcome'));
-    await tap(find.text('Order placed').last);
-    await tester.enterText(find.byType(TextFormField).last, 'Deliver tomorrow');
-    await tester.pump(const Duration(seconds: 2));
+    await tap(find.text('Log your first visit'));
+    await fill('Sunrise Stores', 'Order placed', 'Deliver tomorrow');
+    await capture('form');
     await tap(find.text('Save visit'));
-    await waitFor(find.textContaining('Failed'));
-    await tester.pump(const Duration(seconds: 3));
+    await waitFor(find.text('Waiting for network'));
+    await tester.pump(const Duration(seconds: 5));
+    await capture('offline');
 
     await tester.pumpWidget(const SizedBox.shrink());
-    app.main();
+    await app.main();
     await waitFor(find.text('Sunrise Stores'));
     expect(find.text('Simulated offline'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
     await toggleOffline();
-    await waitFor(find.text('Synced'));
+    await waitFor(
+      find.descendant(
+        of: find.byType(VisitCard),
+        matching: find.text('Synced'),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Waiting for network'), findsNothing);
     await tap(find.byTooltip('Sync now'));
     expect(find.text('Sunrise Stores'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+
+    await tap(find.text('Log a visit'));
+    await fill(
+      'Lakeview Market',
+      'Follow-up needed',
+      'Call on Monday about stock.',
+    );
+    await tap(find.text('Save visit'));
+    await waitFor(find.text('Lakeview Market'));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Synced'), findsNWidgets(3));
+    await capture('list');
   });
 }

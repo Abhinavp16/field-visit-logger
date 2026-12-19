@@ -1,3 +1,5 @@
+import 'package:hugeicons/hugeicons.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,9 @@ import '../models/visit.dart';
 import '../providers.dart';
 import '../sync/sync_controller.dart';
 import 'log_visit_screen.dart';
+import 'theme/app_colors.dart';
+import 'theme/app_theme.dart';
+import 'visit_summary.dart';
 import 'visit_card.dart';
 
 class VisitsListScreen extends ConsumerStatefulWidget {
@@ -44,61 +49,67 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
     final today = ref.watch(todayProvider);
     final olderCount = ref.watch(olderUnsyncedCountProvider).asData?.value ?? 0;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Today's visits"),
-        actions: [
-          IconButton(
-            tooltip: 'Sync now',
-            onPressed: () => controller.sync(force: true),
-            icon: const Icon(Icons.sync),
-          ),
-          PopupMenuButton<bool>(
-            tooltip: 'Offline settings',
-            enabled: !status.isSavingSetting,
-            onSelected: controller.setSimulation,
-            itemBuilder: (_) => [
-              CheckedPopupMenuItem(
-                value: !status.isSimulatedOffline,
-                checked: status.isSimulatedOffline,
-                child: const Text('Simulate offline'),
+      floatingActionButton: today.asData?.value.isEmpty == true
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _logVisit,
+              icon: const HugeIcon(
+                icon: HugeIcons.strokeRoundedAdd01,
+                size: 20,
+                color: AppColors.surface,
               ),
-            ],
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _logVisit,
-        icon: const Icon(Icons.add),
-        label: const Text('Log a visit'),
-      ),
+              label: const Text('Log a visit'),
+            ),
       body: SafeArea(
         child: Column(
           children: [
-            if (status.isOffline)
-              ColoredBox(
-                color: Theme.of(context).colorScheme.tertiaryContainer,
-                child: ListTile(
-                  leading: const Icon(Icons.cloud_off_outlined),
-                  title: Text(
-                    status.isSimulatedOffline ? 'Simulated offline' : 'Offline',
+            Padding(
+              padding: const EdgeInsets.all(AppTheme.padding),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_date(context), style: AppTheme.label),
+                        const Text("Today's visits", style: AppTheme.title),
+                      ],
+                    ),
                   ),
-                  subtitle: const Text(
-                    'Visits stay on this device and sync when online.',
+                  _round(
+                    IconButton(
+                      tooltip: 'Sync now',
+                      onPressed: () => controller.sync(force: true),
+                      icon: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedRefresh,
+                        color: AppColors.text,
+                        size: 22,
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  _round(
+                    PopupMenuButton<bool>(
+                      tooltip: 'Offline settings',
+                      icon: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedMoreVertical,
+                        color: AppColors.text,
+                        size: 22,
+                      ),
+                      enabled: !status.isSavingSetting,
+                      onSelected: controller.setSimulation,
+                      itemBuilder: (_) => [
+                        CheckedPopupMenuItem(
+                          value: !status.isSimulatedOffline,
+                          checked: status.isSimulatedOffline,
+                          child: const Text('Simulate offline'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            if (olderCount > 0)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                child: Text(
-                  "$olderCount older ${olderCount == 1 ? 'visit' : 'visits'} waiting to sync",
-                ),
-              ),
+            ),
             Expanded(
               child: today.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -108,7 +119,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
                     child: const Text('Could not load visits. Retry'),
                   ),
                 ),
-                data: _visitList,
+                data: (visits) => _visitList(visits, status, olderCount),
               ),
             ),
           ],
@@ -117,44 +128,91 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
     );
   }
 
-  Widget _visitList(List<Visit> visits) => RefreshIndicator(
-    onRefresh: () =>
-        ref.read(syncControllerProvider.notifier).sync(force: true),
-    child: ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-      itemCount: visits.length + 1,
-      itemBuilder: (context, index) {
-        if (index > 0) return VisitCard(visits[index - 1]);
-        return _header(context, visits.length);
-      },
-    ),
+  String _date(BuildContext context) {
+    final date = DateTime.now();
+    final local = MaterialLocalizations.of(context);
+    final weekday = local.formatFullDate(date).split(',').first;
+    final month = local.formatMonthYear(date).split(' ').first;
+    return '$weekday, ${date.day} $month';
+  }
+
+  Widget _round(Widget child) => Material(
+    color: AppColors.neutral,
+    shape: const CircleBorder(),
+    child: SizedBox.square(dimension: 48, child: child),
   );
-  Widget _header(BuildContext context, int count) {
-    final date = MaterialLocalizations.of(context)
-        .formatMediumDate(DateTime.now());
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(date),
-            Text(count == 1 ? '1 visit' : '$count visits'),
-          ],
+
+  Widget _visitList(List<Visit> visits, SyncState status, int olderCount) {
+    final synced = visits
+        .where((v) => v.syncStatus == SyncStatus.synced)
+        .length;
+    return RefreshIndicator(
+      onRefresh: () =>
+          ref.read(syncControllerProvider.notifier).sync(force: true),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppTheme.padding,
+          0,
+          AppTheme.padding,
+          100,
         ),
-        const SizedBox(height: 12),
-        if (count == 0)
-          const Padding(
-            padding: EdgeInsets.only(top: 100),
-            child: Column(
+        itemCount: visits.length + 1,
+        itemBuilder: (_, index) {
+          if (index == 0) {
+            return Column(
               children: [
-                Icon(Icons.storefront_outlined, size: 48),
-                SizedBox(height: 12),
-                Text('No visits yet today'),
+                VisitSummary(
+                  total: visits.length,
+                  synced: synced,
+                  olderCount: olderCount,
+                  status: status,
+                ),
+                if (visits.isEmpty) _empty(),
               ],
-            ),
-          ),
-      ],
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.only(top: AppTheme.gap),
+            child: VisitCard(visits[index - 1], offline: status.isOffline),
+          );
+        },
+      ),
     );
   }
+
+  Widget _empty() => Padding(
+    padding: const EdgeInsets.only(top: 48),
+    child: Column(
+      children: [
+        CircleAvatar(
+          radius: 40,
+          backgroundColor: AppColors.neutral,
+          child: const HugeIcon(
+            icon: HugeIcons.strokeRoundedStore01,
+            size: 36,
+            color: AppColors.text,
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Text('No visits yet today', style: AppTheme.heading),
+        const SizedBox(height: 6),
+        Text(
+          'Visits save on your phone, even with no signal.',
+          textAlign: TextAlign.center,
+          style: AppTheme.body.copyWith(color: AppColors.secondary),
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          onPressed: _logVisit,
+          icon: const HugeIcon(
+            icon: HugeIcons.strokeRoundedAdd01,
+            size: 20,
+            color: AppColors.surface,
+          ),
+          label: const Text('Log your first visit'),
+        ),
+      ],
+    ),
+  );
 }

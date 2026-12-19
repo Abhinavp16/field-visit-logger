@@ -5,6 +5,18 @@
 Log a shop visit with an outcome and optional note, even without a signal.
 See today's visits, their sync status and how many older visits still need to sync.
 
+## Screens
+
+<table>
+<tr><th>Visits</th><th>Log a visit</th><th>Offline</th><th>Empty</th></tr>
+<tr>
+<td><img src="docs/screenshots/list.png" width="220" alt="Today's visits"></td>
+<td><img src="docs/screenshots/form.png" width="220" alt="Filled visit form"></td>
+<td><img src="docs/screenshots/offline.png" width="220" alt="Waiting for network"></td>
+<td><img src="docs/screenshots/empty.png" width="220" alt="No visits yet today"></td>
+</tr>
+</table>
+
 ## Platform
 
 Android only. iOS is not set up.
@@ -15,12 +27,11 @@ Flutter stable, JDK 17, the Android SDK and an Android emulator or phone.
 
 ## Run
 
-From the project root, run these commands. The first build needs internet.
+Run `flutter run` from a clean clone to use the default font.
 
-```sh
-flutter pub get
-flutter run
-```
+Optional: After reading the [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl), run `dart run tool/fetch_fonts.dart` first to install [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk) locally.
+
+Icons by [Hugeicons](https://pub.dev/packages/hugeicons) (MIT).
 
 ## No Flutter setup?
 

@@ -7,6 +7,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  hugeicons: ^4.5.0
   material_ui: ^1.14.0
   flutter_riverpod: ^3.0.0
   connectivity_plus: ^7.0.0
@@ -14,6 +15,7 @@ dependencies:
   sqflite: ^2.4.2
   uuid: ^4.5.1
 dev_dependencies:
+  archive: ^3.6.1
   integration_test:
     sdk: flutter
   flutter_test:
@@ -21,3 +23,5 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/

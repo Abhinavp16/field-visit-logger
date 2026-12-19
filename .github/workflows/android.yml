@@ -28,6 +28,7 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
+      - run: dart run tool/fetch_fonts.dart
       - run: flutter analyze
       - name: Allow runner to use hardware acceleration
         run: sudo chown "$(whoami)" /dev/kvm
@@ -45,4 +46,11 @@ jobs:
         with:
           name: offline-demo
           path: demo.mp4
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots
+          path: build/screenshots/*.png
+          if-no-files-found: error
           retention-days: 14

@@ -8,11 +8,26 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: LogVisitScreen())),
     );
-    await tester.enterText(find.byType(TextFormField).first, '   ');
+    expect(find.text('Enter a shop name'), findsNothing);
+    expect(find.text('Choose an outcome'), findsNothing);
     await tester.ensureVisible(find.text('Save visit'));
     await tester.tap(find.text('Save visit'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a shop name'), findsOneWidget);
     expect(find.text('Choose an outcome'), findsOneWidget);
+    final shop = find.byType(TextFormField).first;
+    await tester.ensureVisible(shop);
+    await tester.enterText(shop, '   ');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a shop name'), findsOneWidget);
+    await tester.enterText(shop, 'Sunrise');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a shop name'), findsNothing);
+    expect(find.text('Choose an outcome'), findsOneWidget);
+    await tester.ensureVisible(find.text('Order placed'));
+    await tester.tap(find.text('Order placed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose an outcome'), findsNothing);
+    expect(find.byKey(const Key('selected-outcome')), findsOneWidget);
   });
 }
