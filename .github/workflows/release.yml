@@ -18,8 +18,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: pwsh -File tool/fonts.ps1
       - run: flutter pub get
+      - run: dart run tool/fetch_fonts.dart
       - run: flutter test
       - run: flutter build apk --release
       - run: cp build/app/outputs/flutter-apk/app-release.apk field-visit-logger.apk

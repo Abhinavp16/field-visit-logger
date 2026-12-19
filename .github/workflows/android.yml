@@ -27,8 +27,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: pwsh -File tool/fonts.ps1
       - run: flutter pub get
+      - run: dart run tool/fetch_fonts.dart
       - run: flutter analyze
       - name: Allow runner to use hardware acceleration
         run: sudo chown "$(whoami)" /dev/kvm

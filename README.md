@@ -27,15 +27,9 @@ Flutter stable, JDK 17, the Android SDK and an Android emulator or phone.
 
 ## Run
 
-The app uses [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk) under the [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl).
+Run `flutter run` from a clean clone to use the default font.
 
-Review the licence before downloading. From the project root, use PowerShell 7 to fetch the fonts directly from Fontshare. If you already have the ZIP, use `pwsh -File tool/fonts.ps1 -Archive PATH_TO_ZIP` instead of the first command. Fonts stay out of Git.
-
-```sh
-pwsh -File tool/fonts.ps1
-flutter pub get
-flutter run
-```
+Optional: After reading the [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl), run `dart run tool/fetch_fonts.dart` first to install [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk) locally.
 
 ## No Flutter setup?
 
