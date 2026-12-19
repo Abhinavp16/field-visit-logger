@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 
 import '../models/visit.dart';
 import '../providers.dart';
+import 'theme/app_colors.dart';
+import 'theme/app_theme.dart';
 
 class LogVisitScreen extends ConsumerStatefulWidget {
   const LogVisitScreen({super.key});
@@ -51,62 +53,142 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Log a visit')),
     body: SafeArea(
       child: Form(
         key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            _shopField(),
-            const SizedBox(height: 12),
-            _outcomeField(),
-            const SizedBox(height: 24),
-            _noteField(),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Saving...' : 'Save visit'),
-            ),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppTheme.padding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Material(
+                  shape: const CircleBorder(),
+                  color: AppColors.surface,
+                  child: const BackButton(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text('Log a visit', style: AppTheme.title),
+              Text(
+                "Saved on this phone first. Syncs when you're online.",
+                style: AppTheme.body.copyWith(color: AppColors.secondary),
+              ),
+              const SizedBox(height: 24),
+              _label('Shop name'),
+              TextFormField(
+                controller: _shop,
+                enabled: !_saving,
+                maxLength: 80,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(hintText: 'Enter shop name'),
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Enter a shop name' : null,
+              ),
+              _label('Outcome'),
+              _outcomeField(),
+              const SizedBox(height: 20),
+              _label('Note (optional)'),
+              TextFormField(
+                controller: _note,
+                enabled: !_saving,
+                minLines: 3,
+                maxLines: 5,
+                maxLength: 500,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(hintText: 'Add a note'),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? 'Saving...' : 'Save visit'),
+              ),
+            ],
+          ),
         ),
       ),
     ),
   );
-  Widget _shopField() => TextFormField(
-    controller: _shop,
-    enabled: !_saving,
-    maxLength: 80,
-    textCapitalization: TextCapitalization.words,
-    decoration: const InputDecoration(
-      labelText: 'Shop name',
-      border: OutlineInputBorder(),
-    ),
-    validator: (v) => (v ?? '').trim().isEmpty ? 'Enter a shop name' : null,
+
+  Widget _label(String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(label, style: AppTheme.heading),
   );
-  Widget _outcomeField() => DropdownButtonFormField<VisitOutcome>(
-    decoration: const InputDecoration(
-      labelText: 'Outcome',
-      border: OutlineInputBorder(),
+
+  Widget _outcomeField() => FormField<VisitOutcome>(
+    validator: (value) => value == null ? 'Choose an outcome' : null,
+    builder: (field) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final pair in [
+          [VisitOutcome.order, VisitOutcome.followUp],
+          [VisitOutcome.declined, VisitOutcome.closed],
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _chip(field, pair.first)),
+                  const SizedBox(width: 8),
+                  Expanded(child: _chip(field, pair.last)),
+                ],
+              ),
+            ),
+          ),
+        if (field.hasError)
+          Text(
+            field.errorText!,
+            style: AppTheme.label.copyWith(color: AppColors.failed),
+          ),
+      ],
     ),
-    items: [
-      for (final value in VisitOutcome.values)
-        DropdownMenuItem(value: value, child: Text(value.label)),
-    ],
-    onChanged: _saving ? null : (v) => _outcome = v,
-    validator: (v) => v == null ? 'Choose an outcome' : null,
   );
-  Widget _noteField() => TextFormField(
-    controller: _note,
-    enabled: !_saving,
-    minLines: 3,
-    maxLines: 5,
-    maxLength: 500,
-    textCapitalization: TextCapitalization.sentences,
-    decoration: const InputDecoration(
-      labelText: 'Note (optional)',
-      alignLabelWithHint: true,
-      border: OutlineInputBorder(),
-    ),
-  );
+
+  Widget _chip(FormFieldState<VisitOutcome> field, VisitOutcome value) {
+    final selected = field.value == value;
+    final tint = AppColors.outcome(value);
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          foregroundColor: tint.ink,
+          backgroundColor: tint.fill,
+          shape: StadiumBorder(
+            side: selected
+                ? BorderSide(color: tint.ink, width: 2)
+                : BorderSide.none,
+          ),
+        ),
+        onPressed: _saving
+            ? null
+            : () {
+                _outcome = value;
+                field.didChange(value);
+              },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              selected ? Icons.check_circle : Icons.circle,
+              size: selected ? 18 : 7,
+              color: tint.ink,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                value.label,
+                textAlign: TextAlign.center,
+                style: AppTheme.label.copyWith(color: tint.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
