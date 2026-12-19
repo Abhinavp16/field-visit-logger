@@ -60,7 +60,7 @@ void main() {
     await waitFor(find.text('Sunrise Stores'));
     expect(find.text('Simulated offline'), findsOneWidget);
     await toggleOffline();
-    await waitFor(find.byIcon(Icons.cloud_done_outlined).last);
+    await waitFor(find.text('Synced').at(1));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Waiting for network'), findsNothing);

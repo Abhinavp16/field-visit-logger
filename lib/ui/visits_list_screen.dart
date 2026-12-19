@@ -144,7 +144,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
         ),
         itemCount: visits.length + 1,
         itemBuilder: (_, index) {
-          if (index == 0)
+          if (index == 0) {
             return Column(
               children: [
                 VisitSummary(
@@ -156,6 +156,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
                 if (visits.isEmpty) _empty(),
               ],
             );
+          }
           return Padding(
             padding: const EdgeInsets.only(top: AppTheme.gap),
             child: VisitCard(visits[index - 1], offline: status.isOffline),
