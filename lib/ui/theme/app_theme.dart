@@ -36,9 +36,9 @@ abstract final class AppTheme {
     borderSide: BorderSide(color: color),
   );
 
-  static ThemeData get light => ThemeData(
+  static ThemeData create({required bool useCabinet}) => ThemeData(
     useMaterial3: true,
-    fontFamily: 'Cabinet Grotesk',
+    fontFamily: useCabinet ? 'Cabinet Grotesk' : null,
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal).copyWith(
       primary: AppColors.teal,

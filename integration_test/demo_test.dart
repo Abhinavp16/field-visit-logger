@@ -40,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    app.main();
+    await app.main();
     await waitFor(find.text('No visits yet today'));
     await binding.convertFlutterSurfaceToImage();
     await tester.pump();
@@ -56,7 +56,7 @@ void main() {
     await capture('offline');
 
     await tester.pumpWidget(const SizedBox.shrink());
-    app.main();
+    await app.main();
     await waitFor(find.text('Sunrise Stores'));
     expect(find.text('Simulated offline'), findsOneWidget);
     await toggleOffline();
