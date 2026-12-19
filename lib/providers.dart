@@ -17,7 +17,3 @@ final syncProvider = Provider(
 final todayProvider = StreamProvider<List<Visit>>(
   (ref) => ref.watch(repositoryProvider).watchToday(),
 );
-
-final initialSimulationProvider = FutureProvider(
-  (ref) => ref.watch(storageProvider).readSimulation(),
-);
