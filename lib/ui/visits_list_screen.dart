@@ -188,11 +188,11 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
       children: [
         CircleAvatar(
           radius: 40,
-          backgroundColor: AppColors.neutral,
+          backgroundColor: AppColors.visits.fill,
           child: const HugeIcon(
-            icon: HugeIcons.strokeRoundedStore01,
+            icon: HugeIcons.strokeRoundedStore02,
             size: 36,
-            color: AppColors.text,
+            color: AppColors.teal,
           ),
         ),
         const SizedBox(height: 20),

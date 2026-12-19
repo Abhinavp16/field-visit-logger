@@ -30,7 +30,7 @@ class VisitSummary extends StatelessWidget {
                 'Visits',
                 total,
                 AppColors.visits,
-                HugeIcons.strokeRoundedStore01,
+                HugeIcons.strokeRoundedStore02,
               ),
               const SizedBox(width: 8),
               _tile(
