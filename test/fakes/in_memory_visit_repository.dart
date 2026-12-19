@@ -1,7 +1,7 @@
 import 'package:field_visit_logger/models/visit.dart';
 import 'package:field_visit_logger/data/visit_repository.dart';
 
-class MemoryVisits implements VisitRepository {
+class InMemoryVisitRepository implements VisitRepository {
   final rows = <String, Visit>{};
   final history = <SyncStatus>[];
   Visit get visit => rows.values.single;
