@@ -88,13 +88,29 @@ class SqfliteVisitRepository implements VisitRepository {
   }
 
   @override
-  Stream<List<Visit>> watchToday() {
+  Stream<List<Visit>> watchToday() => _watch(_readToday);
+
+  @override
+  Stream<int> watchOlderUnsyncedCount() =>
+      _watch(_countOlderUnsynced).distinct();
+
+  Future<int> _countOlderUnsynced() async {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final result = await (await _database).rawQuery(
+      'SELECT COUNT(*) FROM visits WHERE createdAt < ? AND syncStatus != ?',
+      [start.millisecondsSinceEpoch, SyncStatus.synced.name],
+    );
+    return Sqflite.firstIntValue(result)!;
+  }
+
+  Stream<T> _watch<T>(Future<T> Function() read) {
     // Subscribe before the initial read so writes during the query are queued.
     return Stream<void>.multi((sink) {
       final sub = _changes.stream.listen(sink.add, onDone: sink.close);
       sink.onCancel = sub.cancel;
       sink.add(null);
-    }).asyncMap((_) => _readToday());
+    }).asyncMap((_) => read());
   }
 
   Future<List<Visit>> _readToday() async {

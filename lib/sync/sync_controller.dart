@@ -91,6 +91,7 @@ class SyncController extends Notifier<SyncState> {
 
   void _resume() {
     ref.invalidate(todayProvider);
+    ref.invalidate(olderUnsyncedCountProvider);
     _startForegroundTimers();
     unawaited(_refreshNetwork());
   }

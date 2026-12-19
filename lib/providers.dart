@@ -17,3 +17,7 @@ final syncProvider = Provider(
 final todayProvider = StreamProvider<List<Visit>>(
   (ref) => ref.watch(repositoryProvider).watchToday(),
 );
+
+final olderUnsyncedCountProvider = StreamProvider<int>(
+  (ref) => ref.watch(repositoryProvider).watchOlderUnsyncedCount(),
+);

@@ -19,6 +19,16 @@ void main() {
       await store.close();
       await deleteDatabase(path);
     });
+    final old = Visit(
+      id: 'old',
+      shopName: 'Yesterday',
+      outcome: VisitOutcome.closed,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+    );
+    await store.insert(old);
+    expect(await store.watchOlderUnsyncedCount().first, 1);
+    await store.update(old.copyWith(syncStatus: SyncStatus.synced));
+    expect(await store.watchOlderUnsyncedCount().first, 0);
     await store.saveSimulation(true);
     await store.insert(
       Visit(

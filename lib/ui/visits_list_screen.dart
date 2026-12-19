@@ -42,6 +42,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
       (_, message) => message.whenData(_showSnackBar),
     );
     final today = ref.watch(todayProvider);
+    final olderCount = ref.watch(olderUnsyncedCountProvider).asData?.value ?? 0;
     return Scaffold(
       appBar: AppBar(
         title: const Text("Today's visits"),
@@ -84,6 +85,18 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
                   subtitle: const Text(
                     'Visits stay on this device and sync when online.',
                   ),
+                ),
+              ),
+            if (olderCount > 0)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                child: Text(
+                  "$olderCount older ${olderCount == 1 ? 'visit' : 'visits'} waiting to sync",
                 ),
               ),
             Expanded(
