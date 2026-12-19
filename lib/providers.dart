@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/visit_repository.dart';
-import 'data/sqlite_visits.dart';
+import 'data/sqflite_visit_repository.dart';
 import 'models/visit.dart';
 import 'sync/sync_service.dart';
 import 'sync/visit_api.dart';

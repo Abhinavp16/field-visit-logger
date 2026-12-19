@@ -1,4 +1,4 @@
-import 'package:field_visit_logger/data/sqlite_visits.dart';
+import 'package:field_visit_logger/data/sqflite_visit_repository.dart';
 import 'package:field_visit_logger/models/visit.dart';
 import 'package:field_visit_logger/sync/sync_service.dart';
 import 'package:field_visit_logger/sync/visit_api.dart';

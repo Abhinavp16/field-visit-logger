@@ -13,125 +13,129 @@ class VisitsListScreen extends ConsumerStatefulWidget {
   const VisitsListScreen({super.key, required this.initialSimulation});
   final bool initialSimulation;
   @override
-  ConsumerState<VisitsListScreen> createState() => _ListState();
+  ConsumerState<VisitsListScreen> createState() => _VisitsListScreenState();
 }
 
-class _ListState extends ConsumerState<VisitsListScreen>
+class _VisitsListScreenState extends ConsumerState<VisitsListScreen>
     with WidgetsBindingObserver {
-  final connectivity = Connectivity();
-  late final StreamSubscription<List<ConnectivityResult>> subscription;
-  Timer? timer, midnight;
-  bool simulated = false, disconnected = false;
-  bool get offline => simulated || disconnected;
+  final _connectivity = Connectivity();
+  late final StreamSubscription<List<ConnectivityResult>> _subscription;
+  Timer? _timer;
+  Timer? _midnight;
+  bool _simulated = false;
+  bool _disconnected = false;
+  bool get _offline => _simulated || _disconnected;
 
   @override
   void initState() {
     super.initState();
-    simulated = widget.initialSimulation;
-    ref.read(apiProvider).offline = simulated;
+    _simulated = widget.initialSimulation;
+    ref.read(apiProvider).offline = _simulated;
     WidgetsBinding.instance.addObserver(this);
-    subscription = connectivity.onConnectivityChanged.listen(
-      network,
+    _subscription = _connectivity.onConnectivityChanged.listen(
+      _onConnectivityChanged,
       onError: (Object e) => debugPrint(e.toString()),
     );
-    resume();
+    _startForegroundTimers();
   }
 
-  void resume() {
-    timer?.cancel();
-    timer = Timer.periodic(const Duration(seconds: 15), (_) => sync());
+  void _startForegroundTimers() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _sync());
     final now = DateTime.now();
-    midnight?.cancel();
-    midnight = Timer(
+    _midnight?.cancel();
+    _midnight = Timer(
       DateTime(now.year, now.month, now.day + 1).difference(now),
       () {
         ref.invalidate(todayProvider);
-        resume();
+        _startForegroundTimers();
       },
     );
-    refreshNetwork();
+    _refreshNetwork();
   }
 
-  Future<void> refreshNetwork() async {
+  Future<void> _refreshNetwork() async {
     try {
-      final result = await connectivity.checkConnectivity();
-      if (mounted) network(result);
+      final result = await _connectivity.checkConnectivity();
+      if (mounted) _onConnectivityChanged(result);
     } catch (e) {
       debugPrint(e.toString());
     }
-    if (mounted) await sync();
+    if (mounted) await _sync();
   }
 
-  void network(List<ConnectivityResult> results) {
+  void _onConnectivityChanged(List<ConnectivityResult> results) {
     if (!mounted) return;
-    changeOffline(
-      () => disconnected = results.contains(ConnectivityResult.none),
+    _setOffline(
+      () => _disconnected = results.contains(ConnectivityResult.none),
     );
   }
 
-  bool savingSetting = false;
-  Future<void> setSimulation(bool enabled) async {
-    setState(() => savingSetting = true);
+  bool _savingSetting = false;
+  Future<void> _setSimulation(bool enabled) async {
+    setState(() => _savingSetting = true);
     try {
       await ref.read(storageProvider).saveSimulation(enabled);
-      if (mounted) changeOffline(() => simulated = enabled);
+      if (mounted) _setOffline(() => _simulated = enabled);
     } catch (_) {
-      if (mounted) message('Could not save offline preference. Try again.');
+      if (mounted)
+        _showSnackBar('Could not save offline preference. Try again.');
     } finally {
-      if (mounted) setState(() => savingSetting = false);
+      if (mounted) setState(() => _savingSetting = false);
     }
   }
 
-  void changeOffline(VoidCallback change) {
-    final before = offline;
+  void _setOffline(VoidCallback change) {
+    final before = _offline;
     setState(change);
-    ref.read(apiProvider).offline = offline;
-    if (before && !offline) sync(force: true);
+    ref.read(apiProvider).offline = _offline;
+    if (before && !_offline) _sync(force: true);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(todayProvider);
-      resume();
+      _startForegroundTimers();
     } else if (state == AppLifecycleState.paused) {
-      timer?.cancel();
-      midnight?.cancel();
+      _timer?.cancel();
+      _midnight?.cancel();
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    subscription.cancel();
-    timer?.cancel();
-    midnight?.cancel();
+    _subscription.cancel();
+    _timer?.cancel();
+    _midnight?.cancel();
     super.dispose();
   }
 
-  Future<void> sync({bool force = false}) async {
+  Future<void> _sync({bool force = false}) async {
     try {
       await ref.read(syncProvider).sync(force: force);
     } catch (e) {
       debugPrint(e.toString());
-      if (mounted) message('Could not access saved visits. Try syncing again.');
+      if (mounted)
+        _showSnackBar('Could not access saved visits. Try syncing again.');
     }
   }
 
-  void message(String text) {
+  void _showSnackBar(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> logVisit() async {
+  Future<void> _logVisit() async {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => const LogVisitScreen()),
     );
     if (mounted && saved == true) {
-      message('Visit saved on this device.');
-      unawaited(sync());
+      _showSnackBar('Visit saved on this device.');
+      unawaited(_sync());
     }
   }
 
@@ -144,17 +148,17 @@ class _ListState extends ConsumerState<VisitsListScreen>
         actions: [
           IconButton(
             tooltip: 'Sync now',
-            onPressed: () => sync(force: true),
+            onPressed: () => _sync(force: true),
             icon: const Icon(Icons.sync),
           ),
           PopupMenuButton<bool>(
             tooltip: 'Offline settings',
-            enabled: !savingSetting,
-            onSelected: setSimulation,
+            enabled: !_savingSetting,
+            onSelected: _setSimulation,
             itemBuilder: (_) => [
               CheckedPopupMenuItem(
-                value: !simulated,
-                checked: simulated,
+                value: !_simulated,
+                checked: _simulated,
                 child: const Text('Simulate offline'),
               ),
             ],
@@ -162,19 +166,19 @@ class _ListState extends ConsumerState<VisitsListScreen>
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: logVisit,
+        onPressed: _logVisit,
         icon: const Icon(Icons.add),
         label: const Text('Log a visit'),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            if (offline)
+            if (_offline)
               ColoredBox(
                 color: Theme.of(context).colorScheme.tertiaryContainer,
                 child: ListTile(
                   leading: const Icon(Icons.cloud_off_outlined),
-                  title: Text(simulated ? 'Simulated offline' : 'Offline'),
+                  title: Text(_simulated ? 'Simulated offline' : 'Offline'),
                   subtitle: const Text(
                     'Visits stay on this device and sync when online.',
                   ),
@@ -199,7 +203,7 @@ class _ListState extends ConsumerState<VisitsListScreen>
   }
 
   Widget _visitList(List<Visit> visits) => RefreshIndicator(
-    onRefresh: () => sync(force: true),
+    onRefresh: () => _sync(force: true),
     child: ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),

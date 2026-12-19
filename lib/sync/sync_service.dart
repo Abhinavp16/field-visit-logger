@@ -17,7 +17,9 @@ class SyncService {
   final DateTime Function() _now;
   final Random _random;
   Future<void>? _active;
-  bool _passRequested = false, _forceRequested = false, _recovered = false;
+  bool _passRequested = false;
+  bool _forceRequested = false;
+  bool _recovered = false;
 
   Future<void> sync({bool force = false}) {
     _forceRequested = _forceRequested || force;
