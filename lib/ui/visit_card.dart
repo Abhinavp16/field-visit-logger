@@ -1,3 +1,4 @@
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/visit.dart';
@@ -55,7 +56,11 @@ class VisitCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle, size: 7, color: tint.ink),
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: tint.ink),
+          ),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -79,10 +84,10 @@ class VisitCard extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.cloud_off_outlined,
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedCloudOff,
               color: AppColors.waiting.ink,
-              size: 18,
+              size: 20,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -97,15 +102,23 @@ class VisitCard extends StatelessWidget {
     }
     final retry = visit.nextRetryAt;
     final (icon, label, color) = switch (visit.syncStatus) {
-      SyncStatus.pending => (Icons.schedule, 'Pending', AppColors.secondary),
-      SyncStatus.syncing => (Icons.sync, 'Syncing', AppColors.syncing),
+      SyncStatus.pending => (
+        HugeIcons.strokeRoundedClock01,
+        'Pending',
+        AppColors.secondary,
+      ),
+      SyncStatus.syncing => (
+        HugeIcons.strokeRoundedRefresh,
+        'Syncing',
+        AppColors.syncing,
+      ),
       SyncStatus.synced => (
-        Icons.cloud_done_outlined,
+        HugeIcons.strokeRoundedCloudCheck,
         'Synced',
         AppColors.teal,
       ),
       SyncStatus.failed => (
-        Icons.error_outline,
+        HugeIcons.strokeRoundedAlertCircle,
         retry == null
             ? 'Upload failed'
             : 'Upload failed \u00b7 retrying at ${TimeOfDay.fromDateTime(retry).format(context)}',
@@ -114,7 +127,7 @@ class VisitCard extends StatelessWidget {
     };
     return Row(
       children: [
-        Icon(icon, size: 18, color: color),
+        HugeIcon(icon: icon, size: 20, color: color),
         const SizedBox(width: 6),
         Flexible(
           child: Text(label, style: AppTheme.label.copyWith(color: color)),

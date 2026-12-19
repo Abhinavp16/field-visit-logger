@@ -28,6 +28,6 @@ void main() {
     await tester.tap(find.text('Order placed'));
     await tester.pumpAndSettle();
     expect(find.text('Choose an outcome'), findsNothing);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byKey(const Key('selected-outcome')), findsOneWidget);
   });
 }

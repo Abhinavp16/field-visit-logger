@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
-  static const overlay = SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, systemStatusBarContrastEnforced: false);
+  static const overlay = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    systemStatusBarContrastEnforced: false,
+  );
   static const padding = 20.0;
   static const gap = 12.0;
   static const title = TextStyle(
@@ -35,7 +39,9 @@ abstract final class AppTheme {
   );
   static OutlineInputBorder _input([Color? color]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: color == null ? BorderSide.none : BorderSide(color: color, width: 1.5),
+    borderSide: color == null
+        ? BorderSide.none
+        : BorderSide(color: color, width: 1.5),
   );
 
   static ThemeData create({required bool useCabinet}) => ThemeData(

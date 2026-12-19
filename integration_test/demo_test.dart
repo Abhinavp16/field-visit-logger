@@ -1,3 +1,4 @@
+import 'package:field_visit_logger/ui/visit_card.dart';
 import 'package:field_visit_logger/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -60,7 +61,12 @@ void main() {
     await waitFor(find.text('Sunrise Stores'));
     expect(find.text('Simulated offline'), findsOneWidget);
     await toggleOffline();
-    await waitFor(find.byIcon(Icons.cloud_done_outlined));
+    await waitFor(
+      find.descendant(
+        of: find.byType(VisitCard),
+        matching: find.text('Synced'),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Waiting for network'), findsNothing);

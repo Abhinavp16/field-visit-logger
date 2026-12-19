@@ -1,3 +1,4 @@
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sync/sync_controller.dart';
@@ -24,22 +25,32 @@ class VisitSummary extends StatelessWidget {
       children: [
         Row(
           children: [
-            _tile('Visits', total, AppColors.visits, Icons.storefront_outlined),
+            _tile(
+              'Visits',
+              total,
+              AppColors.visits,
+              HugeIcons.strokeRoundedStore,
+            ),
             const SizedBox(width: 8),
             _tile(
               'Synced',
               synced,
               AppColors.synced,
-              Icons.cloud_done_outlined,
+              HugeIcons.strokeRoundedCloudCheck,
             ),
             const SizedBox(width: 8),
-            _tile('To sync', total - synced, AppColors.toSync, Icons.schedule),
+            _tile(
+              'To sync',
+              total - synced,
+              AppColors.toSync,
+              HugeIcons.strokeRoundedClock01,
+            ),
           ],
         ),
         if (status.isOffline)
           _banner(
             AppColors.waiting,
-            Icons.cloud_off_outlined,
+            HugeIcons.strokeRoundedCloudOff,
             status.isSimulatedOffline ? 'Simulated offline' : "You're offline",
             pending == 0
                 ? "New visits will be saved on this phone and sync when you're back online."
@@ -48,43 +59,44 @@ class VisitSummary extends StatelessWidget {
         if (olderCount > 0)
           _banner(
             AppColors.synced,
-            Icons.history,
+            HugeIcons.strokeRoundedHistory,
             "$olderCount older ${olderCount == 1 ? 'visit' : 'visits'} waiting to sync",
           ),
       ],
     );
   }
 
-  Widget _tile(String label, int count, Tint tint, IconData icon) => Expanded(
-    child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: tint.fill,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+  Widget _tile(String label, int count, Tint tint, List<List<dynamic>> icon) =>
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: tint.fill,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  '$count',
-                  style: AppTheme.title.copyWith(color: tint.ink),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '$count',
+                      style: AppTheme.title.copyWith(color: tint.ink),
+                    ),
+                  ),
+                  HugeIcon(icon: icon, size: 20, color: tint.ink),
+                ],
               ),
-              Icon(icon, size: 18, color: tint.ink),
+              Text(label, style: AppTheme.label.copyWith(color: tint.ink)),
             ],
           ),
-          Text(label, style: AppTheme.label.copyWith(color: tint.ink)),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _banner(
     Tint tint,
-    IconData icon,
+    List<List<dynamic>> icon,
     String title, [
     String? detail,
   ]) => Container(
@@ -96,7 +108,7 @@ class VisitSummary extends StatelessWidget {
     ),
     child: Row(
       children: [
-        Icon(icon, color: tint.ink),
+        HugeIcon(icon: icon, size: 20, color: tint.ink),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

@@ -31,7 +31,6 @@ void main() {
       ]) {
         await tester.pumpWidget(card(status, offline: true));
         expect(find.text('Waiting for network'), findsOneWidget);
-        expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
         expect(find.textContaining('Upload failed'), findsNothing);
       }
       await tester.pumpWidget(card(SyncStatus.synced, offline: true));
@@ -46,7 +45,6 @@ void main() {
       find.textContaining('Upload failed \u00b7 retrying at 9:15'),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
     expect(find.text('Waiting for network'), findsNothing);
   });
 }

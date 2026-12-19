@@ -31,6 +31,8 @@ Run `flutter run` from a clean clone to use the default font.
 
 Optional: After reading the [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl), run `dart run tool/fetch_fonts.dart` first to install [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk) locally.
 
+Icons by [Hugeicons](https://pub.dev/packages/hugeicons) (MIT).
+
 ## No Flutter setup?
 
 Download field-visit-logger.apk from the [latest release](https://github.com/Abhinavp16/field-visit-logger/releases/latest) and install it on an Android phone (allow installs from unknown sources). No GitHub sign-in needed.

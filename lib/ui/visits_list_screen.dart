@@ -1,3 +1,5 @@
+import 'package:hugeicons/hugeicons.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +53,11 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: _logVisit,
-              icon: const Icon(Icons.add),
+              icon: const HugeIcon(
+                icon: HugeIcons.strokeRoundedAdd01,
+                size: 20,
+                color: AppColors.surface,
+              ),
               label: const Text('Log a visit'),
             ),
       body: SafeArea(
@@ -74,13 +80,22 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
                     IconButton(
                       tooltip: 'Sync now',
                       onPressed: () => controller.sync(force: true),
-                      icon: const Icon(Icons.sync),
+                      icon: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedRefresh,
+                        color: AppColors.text,
+                        size: 22,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   _round(
                     PopupMenuButton<bool>(
                       tooltip: 'Offline settings',
+                      icon: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedMoreVertical,
+                        color: AppColors.text,
+                        size: 22,
+                      ),
                       enabled: !status.isSavingSetting,
                       onSelected: controller.setSimulation,
                       itemBuilder: (_) => [
@@ -172,11 +187,11 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
       children: [
         CircleAvatar(
           radius: 40,
-          backgroundColor: AppColors.visits.fill,
-          child: const Icon(
-            Icons.storefront_outlined,
+          backgroundColor: AppColors.neutral,
+          child: const HugeIcon(
+            icon: HugeIcons.strokeRoundedStore,
             size: 36,
-            color: AppColors.teal,
+            color: AppColors.text,
           ),
         ),
         const SizedBox(height: 20),
@@ -190,7 +205,11 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: _logVisit,
-          icon: const Icon(Icons.add),
+          icon: const HugeIcon(
+            icon: HugeIcons.strokeRoundedAdd01,
+            size: 20,
+            color: AppColors.surface,
+          ),
           label: const Text('Log your first visit'),
         ),
       ],

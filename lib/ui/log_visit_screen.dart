@@ -1,3 +1,4 @@
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -70,11 +71,21 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Material(
                   shape: const CircleBorder(),
                   color: AppColors.neutral,
-                  child: const BackButton(),
+                  child: IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowLeft01,
+                      matchTextDirection: true,
+                      color: AppColors.text,
+                      size: 22,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -181,11 +192,22 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              selected ? Icons.check_circle : Icons.circle,
-              size: selected ? 18 : 7,
-              color: tint.ink,
-            ),
+            if (selected)
+              HugeIcon(
+                key: const Key('selected-outcome'),
+                icon: HugeIcons.strokeRoundedCheckmarkCircle,
+                size: 20,
+                color: tint.ink,
+              )
+            else
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: tint.ink,
+                ),
+              ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
