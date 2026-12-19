@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'providers.dart';
+import 'sync/sync_controller.dart';
 import 'ui/visits_list_screen.dart';
 
 void main() => runApp(const ProviderScope(child: VisitApp()));
@@ -18,16 +18,16 @@ class VisitApp extends StatelessWidget {
     ),
     home: Consumer(
       builder: (context, ref, _) => ref
-          .watch(initialSimulationProvider)
+          .watch(syncStartupProvider)
           .when(
-            data: (enabled) => VisitsListScreen(initialSimulation: enabled),
+            data: (_) => const VisitsListScreen(),
             loading: () => const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             ),
             error: (_, _) => Scaffold(
               body: Center(
                 child: TextButton(
-                  onPressed: () => ref.invalidate(initialSimulationProvider),
+                  onPressed: () => ref.invalidate(syncStartupProvider),
                   child: const Text('Could not open local storage. Retry'),
                 ),
               ),

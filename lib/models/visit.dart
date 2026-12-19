@@ -22,15 +22,16 @@ class Visit {
     this.lastError,
     this.nextRetryAt,
   });
-  final String id, shopName;
+  final String id;
+  final String shopName;
   final VisitOutcome outcome;
-  final String? note, lastError;
+  final String? note;
+  final String? lastError;
   final DateTime createdAt;
   final SyncStatus syncStatus;
   final int attempts;
   final DateTime? nextRetryAt;
 
-  // Only delivery metadata changes after insertion.
   Visit copyWith({
     SyncStatus? syncStatus,
     int? attempts,

@@ -1,4 +1,4 @@
-import 'package:field_visit_logger/data/sqlite_visits.dart';
+import 'package:field_visit_logger/data/sqflite_visit_repository.dart';
 import 'package:field_visit_logger/models/visit.dart';
 import 'package:field_visit_logger/sync/sync_service.dart';
 import 'package:field_visit_logger/sync/visit_api.dart';
@@ -19,6 +19,16 @@ void main() {
       await store.close();
       await deleteDatabase(path);
     });
+    final old = Visit(
+      id: 'old',
+      shopName: 'Yesterday',
+      outcome: VisitOutcome.closed,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+    );
+    await store.insert(old);
+    expect(await store.watchOlderUnsyncedCount().first, 1);
+    await store.update(old.copyWith(syncStatus: SyncStatus.synced));
+    expect(await store.watchOlderUnsyncedCount().first, 0);
     await store.saveSimulation(true);
     await store.insert(
       Visit(

@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/visit_repository.dart';
-import 'data/sqlite_visits.dart';
+import 'data/sqflite_visit_repository.dart';
 import 'models/visit.dart';
 import 'sync/sync_service.dart';
 import 'sync/visit_api.dart';
 
-final storageProvider = Provider((ref) => SqfliteVisitRepository());
+final storageProvider = Provider((ref) {
+  final repository = SqfliteVisitRepository();
+  ref.onDispose(repository.close);
+  return repository;
+});
 final repositoryProvider = Provider<VisitRepository>(
   (ref) => ref.watch(storageProvider),
 );
@@ -18,6 +22,6 @@ final todayProvider = StreamProvider<List<Visit>>(
   (ref) => ref.watch(repositoryProvider).watchToday(),
 );
 
-final initialSimulationProvider = FutureProvider(
-  (ref) => ref.watch(storageProvider).readSimulation(),
+final olderUnsyncedCountProvider = StreamProvider<int>(
+  (ref) => ref.watch(repositoryProvider).watchOlderUnsyncedCount(),
 );
