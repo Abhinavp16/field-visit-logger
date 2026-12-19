@@ -213,7 +213,8 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
               child: Text(
                 value.label,
                 textAlign: TextAlign.center,
-                style: AppTheme.label.copyWith(color: tint.ink),
+                style: Theme.of(context).textTheme.labelMedium!
+                    .copyWith(color: tint.ink),
               ),
             ),
           ],

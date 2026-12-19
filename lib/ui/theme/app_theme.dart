@@ -32,7 +32,6 @@ abstract final class AppTheme {
     fontWeight: FontWeight.w600,
     color: AppColors.secondary,
   );
-  static const button = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
   static const card = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(20)),
     side: BorderSide(color: AppColors.border),
@@ -44,54 +43,62 @@ abstract final class AppTheme {
         : BorderSide(color: color, width: 1.5),
   );
 
-  static ThemeData create({required bool useCabinet}) => ThemeData(
-    useMaterial3: true,
-    fontFamily: useCabinet ? 'Cabinet Grotesk' : null,
-    scaffoldBackgroundColor: AppColors.background,
-    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal).copyWith(
-      primary: AppColors.teal,
-      onPrimary: AppColors.surface,
-      surface: AppColors.surface,
-      onSurface: AppColors.text,
-      onSurfaceVariant: AppColors.secondary,
-      error: AppColors.failed,
-    ),
-    textTheme: const TextTheme(
-      bodyMedium: body,
-      bodyLarge: body,
-      titleLarge: title,
-      titleMedium: heading,
-      labelMedium: label,
-    ),
-    cardTheme: const CardThemeData(
-      color: AppColors.surface,
-      shape: card,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(48, 56),
-        shape: const StadiumBorder(),
-        textStyle: button,
+  static ThemeData create({required bool useCabinet}) {
+    final theme = ThemeData(
+      useMaterial3: true,
+      fontFamily: useCabinet ? 'Cabinet Grotesk' : null,
+      scaffoldBackgroundColor: AppColors.background,
+      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal).copyWith(
+        primary: AppColors.teal,
+        onPrimary: AppColors.surface,
+        surface: AppColors.surface,
+        onSurface: AppColors.text,
+        onSurfaceVariant: AppColors.secondary,
+        error: AppColors.failed,
       ),
-    ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.teal,
-      foregroundColor: AppColors.surface,
-      shape: StadiumBorder(),
-      extendedTextStyle: button,
-      elevation: 2,
-    ),
-    inputDecorationTheme: InputDecorationThemeData(
-      filled: true,
-      fillColor: AppColors.neutral,
-      enabledBorder: _input(),
-      focusedBorder: _input(AppColors.teal),
-      errorBorder: _input(AppColors.failed),
-      focusedErrorBorder: _input(AppColors.failed),
-      counterStyle: label,
-      hintStyle: body.copyWith(color: AppColors.secondary),
-    ),
-  );
+      textTheme: const TextTheme(
+        bodyMedium: body,
+        bodyLarge: body,
+        titleLarge: title,
+        titleMedium: heading,
+        labelMedium: label,
+      ),
+      cardTheme: const CardThemeData(
+        color: AppColors.surface,
+        shape: card,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: AppColors.neutral,
+        enabledBorder: _input(),
+        focusedBorder: _input(AppColors.teal),
+        errorBorder: _input(AppColors.failed),
+        focusedErrorBorder: _input(AppColors.failed),
+        counterStyle: label,
+        hintStyle: body.copyWith(color: AppColors.secondary),
+      ),
+    );
+    final button = theme.textTheme.labelLarge!.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+    );
+    return theme.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 56),
+          shape: const StadiumBorder(),
+          textStyle: button,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.teal,
+        foregroundColor: AppColors.surface,
+        shape: const StadiumBorder(),
+        extendedTextStyle: button,
+        elevation: 2,
+      ),
+    );
+  }
 }
