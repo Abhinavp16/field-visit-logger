@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'sync/sync_controller.dart';
+import 'ui/theme/app_theme.dart';
 import 'ui/visits_list_screen.dart';
 
 void main() => runApp(const ProviderScope(child: VisitApp()));
@@ -12,11 +13,7 @@ class VisitApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'Field visits',
-    theme: ThemeData(
-      useMaterial3: true,
-      fontFamily: 'Cabinet Grotesk',
-      colorSchemeSeed: const Color(0xff00695c),
-    ),
+    theme: AppTheme.light,
     home: Consumer(
       builder: (context, ref, _) => ref
           .watch(syncStartupProvider)
