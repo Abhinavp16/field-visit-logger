@@ -66,7 +66,17 @@ Use WorkManager for background sync and a real API with server-side idempotency 
 
 ## What I verified
 
-TODO: Add my verification notes.
+I tested the APK on the Android emulator on my laptop and on my own Android phone.
+
+- Saved a visit with internet on. It showed Syncing and then Synced within a second.
+- Turned on airplane mode (also tried the Simulate offline option) and saved another visit. It stayed on the phone with "Waiting for network".
+- Closed the app fully from recents and opened it again. Both visits were still there, and the offline setting was remembered too.
+- Turned internet back on and the pending visit synced on its own.
+- Tried saving an empty form. Both error messages showed, and they went away as soon as I filled the fields.
+
+`flutter analyze` has no issues and `flutter test` passes. The emulator test in GitHub Actions also reopens the app's storage and runs the full offline flow. The screenshots and video above come from that run.
+
+Not handled yet: the fake API forgets synced IDs when the app restarts, and syncing only happens while the app is open.
 
 ## Demo video
 
