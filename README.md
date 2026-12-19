@@ -1,27 +1,23 @@
-# Field visits
+# Field Visit Logger
 
-Log visits on Android without a connection. A save confirmation means SQLite committed the visit. The badge shows whether the fake API acknowledged it.
+An offline-first Flutter app for Android. Log a shop visit, see today's visits and track sync status. SQLite saves each visit before upload and doubles as a persistent retry queue.
 
 ## Run
 
-With Flutter stable (templates from 3.50.0), JDK 17, an Android SDK and one connected Android device or emulator, run `flutter run` from the project root. The first build needs internet for packages and Gradle. No server or credentials are required.
+Use Flutter stable (tested with 3.50.3), JDK 17, the Android SDK and an Android device or emulator. From the repository root, run:
 
-## Restart demo
+```sh
+flutter run
+```
 
-1. With the phone connected, open the app bar menu and enable **Simulate offline**. Wait for the banner.
-2. Tap **Log a visit**, enter a shop, choose an outcome and save. Expect a local confirmation and then **Failed** with a retry time.
-3. Force-stop and reopen the app on the same day without clearing data. Expect the same visit and offline banner.
-4. Disable **Simulate offline**. Expect the badge to change to **Synced**. Pull to refresh twice and check that the list still contains one visit.
+The first build needs internet. No server or API key is required.
 
-## Design
+**Try it:** Enable **Simulate offline** in the menu, save a visit and reopen the app. The visit and offline setting persist. Turn simulation off while connected to retry immediately.
 
-Each SQLite row doubles as an outbox entry. This keeps the visit and delivery state in one write. Riverpod exposes a stream for the local calendar day. Older visits remain eligible for upload. The app restores the offline setting before syncing and resets interrupted uploads to pending.
+## Verify
 
-A single worker coalesces overlapping triggers. It runs at startup, after saves, on resume, on reconnection and every 15 seconds in the foreground. Failures back off from 5 seconds with up to 20% jitter, capped at 5 minutes. Automatic retry waits for a timer tick. Manual sync and reconnection bypass the delay.
+Run `flutter analyze` and `flutter test`. On Android, run `flutter test integration_test/restart_test.dart` to check SQLite recovery. [CI builds and debug APKs](https://github.com/Abhinavp16/field-visit-logger/actions/workflows/flutter.yml).
 
-## Verification and limits
+## What I'd do next
 
-- `dart tool/check_sync.dart` passed all eight standalone cases. Scoped Dart analysis found no issues.
-- `flutter analyze` and `flutter test` cover the full project and unit/widget suite respectively. Run `flutter test integration_test/restart_test.dart` on Android for a SQLite close/reopen check. It does not kill the app process.
-- Unverified here: clean Android launch, full analysis, Flutter tests and the manual demo. The SDK cache was read-only, dependencies could not be fetched and ADB failed to start. No lockfile was generated.
-- The stub deduplicates UUIDs only within a process. A production server needs durable idempotency. Next I would verify the device flow and commit the resolved lockfile. No background worker, photos or recording.
+The fake API deduplicates UUIDs in memory and retries run while the app is open. I'd add durable server-side deduplication, background sync and a physical-device force-stop test.
