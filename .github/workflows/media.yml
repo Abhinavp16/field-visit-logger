@@ -1,0 +1,42 @@
+name: Update README media
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/android-demo
+      - name: Validate and publish the five media files
+        shell: bash
+        run: |
+          set -euo pipefail
+          screenshots=(build/screenshots/{list,form,offline,empty}.png)
+          for file in "${screenshots[@]}" demo.mp4; do
+            if [[ ! -f "$file" || ! -s "$file" ]]; then
+              echo "::error::Missing or empty media file: $file"
+              exit 1
+            fi
+          done
+
+          mkdir -p docs/screenshots
+          cp "${screenshots[@]}" docs/screenshots/
+          cp demo.mp4 docs/demo.mp4
+
+          media=(docs/screenshots/{list,form,offline,empty}.png docs/demo.mp4)
+          git add -- "${media[@]}"
+          if git diff --cached --quiet -- "${media[@]}"; then
+            echo "README media is already up to date."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update README screenshots and demo video [skip ci]" -- "${media[@]}"
+          git push origin HEAD:main

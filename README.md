@@ -41,6 +41,8 @@ Download field-visit-logger.apk from the [latest release](https://github.com/Abh
 
 Run `flutter test` for unit and widget tests. CI runs the SQLite restart and demo tests on an Android emulator.
 
+Refresh the screenshots and demo video with the [Update README media](https://github.com/Abhinavp16/field-visit-logger/actions/workflows/media.yml) workflow.
+
 ## Demo steps
 
 1. Enable **Simulate offline** in the menu or use airplane mode with Wi-Fi off.
@@ -68,4 +70,6 @@ TODO: Add my verification notes.
 
 ## Demo video
 
-[TODO: Add demo video link](#demo-video)
+[Watch the demo](docs/demo.mp4)
+
+Recorded on an Android emulator in CI: offline save, restart, back online, synced.
