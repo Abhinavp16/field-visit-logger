@@ -33,7 +33,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: field-visits-debug
-          path: |
-            build/app/outputs/flutter-apk/app-debug.apk
-            pubspec.lock
+          path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7

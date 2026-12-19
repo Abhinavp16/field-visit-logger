@@ -24,7 +24,7 @@ flutter run
 
 ## No Flutter setup?
 
-Open the latest green [Flutter checks](https://github.com/Abhinavp16/field-visit-logger/actions/workflows/flutter.yml) run, download **field-visits-debug** under Artifacts and extract `app-debug.apk`. Sign in to GitHub to download artifacts.
+Download field-visit-logger.apk from the [latest release](https://github.com/Abhinavp16/field-visit-logger/releases/latest) and install it on an Android phone (allow installs from unknown sources). No GitHub sign-in needed.
 
 ## Test
 
