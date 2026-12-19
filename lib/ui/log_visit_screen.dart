@@ -73,7 +73,7 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
                 alignment: Alignment.centerLeft,
                 child: Material(
                   shape: const CircleBorder(),
-                  color: AppColors.surface,
+                  color: AppColors.neutral,
                   child: const BackButton(),
                 ),
               ),

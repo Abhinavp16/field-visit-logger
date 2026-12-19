@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
 abstract final class AppTheme {
+  static const overlay = SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark, systemStatusBarContrastEnforced: false);
   static const padding = 20.0;
   static const gap = 12.0;
   static const title = TextStyle(
@@ -31,9 +33,9 @@ abstract final class AppTheme {
     borderRadius: BorderRadius.all(Radius.circular(20)),
     side: BorderSide(color: AppColors.border),
   );
-  static OutlineInputBorder _input(Color color) => OutlineInputBorder(
+  static OutlineInputBorder _input([Color? color]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: color),
+    borderSide: color == null ? BorderSide.none : BorderSide(color: color, width: 1.5),
   );
 
   static ThemeData create({required bool useCabinet}) => ThemeData(
@@ -77,8 +79,8 @@ abstract final class AppTheme {
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: AppColors.surface,
-      enabledBorder: _input(AppColors.border),
+      fillColor: AppColors.neutral,
+      enabledBorder: _input(),
       focusedBorder: _input(AppColors.teal),
       errorBorder: _input(AppColors.failed),
       focusedErrorBorder: _input(AppColors.failed),

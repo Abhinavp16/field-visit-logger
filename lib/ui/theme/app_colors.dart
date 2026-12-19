@@ -5,9 +5,10 @@ import '../../models/visit.dart';
 typedef Tint = ({Color fill, Color ink});
 
 abstract final class AppColors {
-  static const background = Color(0xfff6f4ef);
+  static const background = surface;
+  static const neutral = Color(0xfff4f4f5);
   static const surface = Color(0xffffffff);
-  static const border = Color(0xffe7e3da);
+  static const border = Color(0xffeaeaec);
   static const text = Color(0xff17181c);
   static const secondary = Color(0xff5b5f6a);
   static const teal = Color(0xff0e6e63);

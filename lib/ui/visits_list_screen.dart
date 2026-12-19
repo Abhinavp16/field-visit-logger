@@ -122,7 +122,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
   }
 
   Widget _round(Widget child) => Material(
-    color: AppColors.surface,
+    color: AppColors.neutral,
     shape: const CircleBorder(),
     child: SizedBox.square(dimension: 48, child: child),
   );

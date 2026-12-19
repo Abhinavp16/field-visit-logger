@@ -8,6 +8,7 @@ import 'ui/visits_list_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final loaded = await loadCabinetGrotesk(rootBundle);
   runApp(ProviderScope(child: VisitApp(useCabinet: loaded)));
 }
@@ -37,6 +38,10 @@ class VisitApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
+    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlay,
+      child: child!,
+    ),
     title: 'Field visits',
     theme: AppTheme.create(useCabinet: useCabinet),
     home: Consumer(
