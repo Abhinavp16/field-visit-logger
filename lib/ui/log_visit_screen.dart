@@ -8,38 +8,39 @@ import '../providers.dart';
 class LogVisitScreen extends ConsumerStatefulWidget {
   const LogVisitScreen({super.key});
   @override
-  ConsumerState<LogVisitScreen> createState() => _LogVisitState();
+  ConsumerState<LogVisitScreen> createState() => _LogVisitScreenState();
 }
 
-class _LogVisitState extends ConsumerState<LogVisitScreen> {
-  final form = GlobalKey<FormState>();
-  final shop = TextEditingController(), note = TextEditingController();
-  VisitOutcome? outcome;
-  bool saving = false;
+class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
+  final _form = GlobalKey<FormState>();
+  final _shop = TextEditingController();
+  final _note = TextEditingController();
+  VisitOutcome? _outcome;
+  bool _saving = false;
 
   @override
   void dispose() {
-    shop.dispose();
-    note.dispose();
+    _shop.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  Future<void> save() async {
-    if (saving || !form.currentState!.validate()) return;
-    setState(() => saving = true);
+  Future<void> _save() async {
+    if (_saving || !_form.currentState!.validate()) return;
+    setState(() => _saving = true);
     try {
       final visit = Visit(
         id: const Uuid().v4(),
         createdAt: DateTime.now(),
-        shopName: shop.text.trim(),
-        outcome: outcome!,
-        note: note.text.trim().isEmpty ? null : note.text.trim(),
+        shopName: _shop.text.trim(),
+        outcome: _outcome!,
+        note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       );
       await ref.read(repositoryProvider).insert(visit);
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
       if (!mounted) return;
-      setState(() => saving = false);
+      setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not save on this device. Please try again.'),
@@ -53,7 +54,7 @@ class _LogVisitState extends ConsumerState<LogVisitScreen> {
     appBar: AppBar(title: const Text('Log a visit')),
     body: SafeArea(
       child: Form(
-        key: form,
+        key: _form,
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -64,8 +65,8 @@ class _LogVisitState extends ConsumerState<LogVisitScreen> {
             _noteField(),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: saving ? null : save,
-              child: Text(saving ? 'Saving...' : 'Save visit'),
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Saving...' : 'Save visit'),
             ),
           ],
         ),
@@ -73,8 +74,8 @@ class _LogVisitState extends ConsumerState<LogVisitScreen> {
     ),
   );
   Widget _shopField() => TextFormField(
-    controller: shop,
-    enabled: !saving,
+    controller: _shop,
+    enabled: !_saving,
     maxLength: 80,
     textCapitalization: TextCapitalization.words,
     decoration: const InputDecoration(
@@ -92,12 +93,12 @@ class _LogVisitState extends ConsumerState<LogVisitScreen> {
       for (final value in VisitOutcome.values)
         DropdownMenuItem(value: value, child: Text(value.label)),
     ],
-    onChanged: saving ? null : (v) => outcome = v,
+    onChanged: _saving ? null : (v) => _outcome = v,
     validator: (v) => v == null ? 'Choose an outcome' : null,
   );
   Widget _noteField() => TextFormField(
-    controller: note,
-    enabled: !saving,
+    controller: _note,
+    enabled: !_saving,
     minLines: 3,
     maxLines: 5,
     maxLength: 500,
