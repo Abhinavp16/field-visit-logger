@@ -14,6 +14,7 @@ class VisitApp extends StatelessWidget {
     title: 'Field visits',
     theme: ThemeData(
       useMaterial3: true,
+      fontFamily: 'Cabinet Grotesk',
       colorSchemeSeed: const Color(0xff00695c),
     ),
     home: Consumer(
