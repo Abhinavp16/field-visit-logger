@@ -5,6 +5,18 @@
 Log a shop visit with an outcome and optional note, even without a signal.
 See today's visits, their sync status and how many older visits still need to sync.
 
+## Screens
+
+<table>
+<tr><th>Visits</th><th>Log a visit</th><th>Offline</th><th>Empty</th></tr>
+<tr>
+<td><img src="docs/screenshots/list.png" width="220" alt="Today's visits"></td>
+<td><img src="docs/screenshots/form.png" width="220" alt="Filled visit form"></td>
+<td><img src="docs/screenshots/offline.png" width="220" alt="Waiting for network"></td>
+<td><img src="docs/screenshots/empty.png" width="220" alt="No visits yet today"></td>
+</tr>
+</table>
+
 ## Platform
 
 Android only. iOS is not set up.
@@ -15,9 +27,12 @@ Flutter stable, JDK 17, the Android SDK and an Android emulator or phone.
 
 ## Run
 
-From the project root, run these commands. The first build needs internet.
+The app uses [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk) under the [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl).
+
+Review the licence before downloading. From the project root, use PowerShell 7 to fetch the fonts directly from Fontshare. If you already have the ZIP, use `pwsh -File tool/fonts.ps1 -Archive PATH_TO_ZIP` instead of the first command. Fonts stay out of Git.
 
 ```sh
+pwsh -File tool/fonts.ps1
 flutter pub get
 flutter run
 ```
