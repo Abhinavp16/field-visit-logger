@@ -69,7 +69,7 @@ class SyncService {
     await repository.update(sending);
     try {
       await api.upload(sending);
-    } on Exception catch (error) {
+    } on Object catch (error) {
       await repository.update(
         sending.copyWith(
           syncStatus: SyncStatus.failed,

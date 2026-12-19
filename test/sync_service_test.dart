@@ -21,6 +21,11 @@ class _GatedApi extends FakeVisitApi {
   }
 }
 
+class _BrokenApi implements VisitApi {
+  @override
+  Future<void> upload(Visit visit) async => throw StateError('Upload failed');
+}
+
 void main() {
   test('storage round trip keeps every visit field', () {
     final time = DateTime(2026, 12, 19, 23, 59, 59, 999);
@@ -71,6 +76,17 @@ void main() {
           outcome: VisitOutcome.order,
         ),
       );
+    });
+
+    test('an upload Error leaves the visit eligible for retry', () async {
+      final broken = SyncService(repository, _BrokenApi(), now: () => now);
+      await broken.sync();
+      expect(repository.visit.syncStatus, SyncStatus.failed);
+      expect(repository.visit.lastError, contains('Upload failed'));
+      expect(repository.visit.nextRetryAt, isNotNull);
+      now = repository.visit.nextRetryAt!;
+      await service.sync();
+      expect(repository.visit.syncStatus, SyncStatus.synced);
     });
 
     test('success marks the visit synced', () async {
