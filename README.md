@@ -1,23 +1,60 @@
 # Field Visit Logger
 
-An offline-first Flutter app for Android. Log a shop visit, see today's visits and track sync status. SQLite saves each visit before upload and doubles as a persistent retry queue.
+## What it does
+
+Log a shop visit with an outcome and optional note, even without a signal.
+See today's visits, their sync status and how many older visits still need to sync.
+
+## Platform
+
+Android only. iOS is not set up.
+
+## Requirements
+
+Flutter stable, JDK 17, the Android SDK and an Android emulator or phone.
 
 ## Run
 
-Use Flutter stable (tested with 3.50.3), JDK 17, the Android SDK and an Android device or emulator. From the repository root, run:
+From the project root, run these commands. The first build needs internet.
 
 ```sh
+flutter pub get
 flutter run
 ```
 
-The first build needs internet. No server or API key is required.
+## No Flutter setup?
 
-**Try it:** Enable **Simulate offline** in the menu, save a visit and reopen the app. The visit and offline setting persist. Turn simulation off while connected to retry immediately.
+Open the latest green [Flutter checks](https://github.com/Abhinavp16/field-visit-logger/actions/workflows/flutter.yml) run, download **field-visits-debug** under Artifacts and extract `app-debug.apk`. Sign in to GitHub to download artifacts.
 
-## Verify
+## Test
 
-Run `flutter analyze` and `flutter test`. On Android, run `flutter test integration_test/restart_test.dart` to check SQLite recovery. [CI builds and debug APKs](https://github.com/Abhinavp16/field-visit-logger/actions/workflows/flutter.yml).
+Run `flutter test` for unit and widget tests. CI runs the SQLite restart and demo tests on an Android emulator.
+
+## Demo steps
+
+1. Enable **Simulate offline** in the menu or use airplane mode with Wi-Fi off.
+2. Log a visit. Close the app fully and reopen it the same day.
+3. Check that the visit is still there. Go back online and turn off simulation.
+4. Watch the badge change to **Synced**.
+
+## Design
+
+The SQLite row is also the outbox entry. One local write saves the visit and queues it without waiting for a network response. A single-run guard queues another pass if a visit arrives during upload.
+
+Failures retry with exponential backoff and jitter, capped at five minutes. Startup resets interrupted uploads from syncing to pending. Each retry reuses the device-generated UUID so the API can recognise duplicates.
+
+## Trade-offs and limits
+
+The fake server only remembers IDs in memory. Sync stops when the app closes. Visits have no photos.
 
 ## What I'd do next
 
-The fake API deduplicates UUIDs in memory and retries run while the app is open. I'd add durable server-side deduplication, background sync and a physical-device force-stop test.
+Use WorkManager for background sync and a real API with server-side idempotency keys. Add an edit flow that handles conflicts, photo uploads and iOS support.
+
+## What I verified
+
+TODO: Add my verification notes.
+
+## Demo video
+
+[TODO: Add demo video link](#demo-video)
