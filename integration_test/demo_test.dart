@@ -1,5 +1,6 @@
 import 'package:field_visit_logger/ui/visit_card.dart';
 import 'package:field_visit_logger/main.dart' as app;
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,12 +45,22 @@ void main() {
     Future<void> prepareFormScreenshot() async {
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump();
-      final context = tester.element(find.byType(Scaffold));
-      double keyboardHeight() => MediaQuery.viewInsetsOf(context).bottom;
-      for (var i = 0; i < 50 && keyboardHeight() > 0; i++) {
+      Future<void> hideKeyboard() =>
+          SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+      await hideKeyboard();
+      // Android may deliver a pending keyboard-show animation after unfocus.
+      var clearFrames = 0;
+      for (var i = 0; i < 50 && clearFrames < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
+        final context = tester.element(find.byType(Scaffold));
+        if (MediaQuery.viewInsetsOf(context).bottom == 0) {
+          clearFrames++;
+        } else {
+          clearFrames = 0;
+          if (i % 5 == 0) await hideKeyboard();
+        }
       }
-      expect(keyboardHeight(), 0);
+      expect(clearFrames, 8, reason: 'Keyboard did not stay closed');
       final save = find.byType(FilledButton);
       final scroll = Scrollable.of(tester.element(save)).position;
       scroll.jumpTo(scroll.minScrollExtent);
