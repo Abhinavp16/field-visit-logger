@@ -1,6 +1,6 @@
-import '../lib/models/visit.dart';
-import '../lib/sync/sync_service.dart';
-import '../lib/sync/visit_api.dart';
+import 'package:field_visit_logger/models/visit.dart';
+import 'package:field_visit_logger/sync/sync_service.dart';
+import 'package:field_visit_logger/sync/visit_api.dart';
 import 'fakes/in_memory_visit_repository.dart';
 
 void check(bool condition, String message) {

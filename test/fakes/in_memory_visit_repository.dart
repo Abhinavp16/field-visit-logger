@@ -1,5 +1,5 @@
-import '../../lib/models/visit.dart';
-import '../../lib/data/visit_repository.dart';
+import 'package:field_visit_logger/models/visit.dart';
+import 'package:field_visit_logger/data/visit_repository.dart';
 
 class MemoryVisits implements VisitRepository {
   final rows = <String, Visit>{};
