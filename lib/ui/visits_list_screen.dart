@@ -189,7 +189,7 @@ class _VisitsListScreenState extends ConsumerState<VisitsListScreen> {
           radius: 40,
           backgroundColor: AppColors.neutral,
           child: const HugeIcon(
-            icon: HugeIcons.strokeRoundedStore,
+            icon: HugeIcons.strokeRoundedStore01,
             size: 36,
             color: AppColors.text,
           ),

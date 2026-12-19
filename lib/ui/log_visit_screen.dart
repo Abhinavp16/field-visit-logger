@@ -195,7 +195,7 @@ class _LogVisitScreenState extends ConsumerState<LogVisitScreen> {
             if (selected)
               HugeIcon(
                 key: const Key('selected-outcome'),
-                icon: HugeIcons.strokeRoundedCheckmarkCircle,
+                icon: HugeIcons.strokeRoundedCheckmarkCircle01,
                 size: 20,
                 color: tint.ink,
               )
