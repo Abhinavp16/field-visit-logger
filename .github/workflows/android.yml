@@ -47,3 +47,10 @@ jobs:
           name: offline-demo
           path: demo.mp4
           retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots
+          path: build/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
